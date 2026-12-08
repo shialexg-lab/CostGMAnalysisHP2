@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Cost & Gross Margin Analysis</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--line:#e5e9f0;--bg:#f5f7fb;--blue:#2457c5;--blue2:#eaf0ff;--green:#16794b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Arial, sans-serif}
+.wrap{max-width:1250px;margin:28px auto;padding:0 18px}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+h1{font-size:25px;margin:0 0 5px}.sub{color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #17203308}
+h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-bottom:5px}
+input,select{width:100%;padding:9px 10px;border:1px solid #cfd6e2;border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+input:focus,select:focus{outline:2px solid #b9ccff;border-color:var(--blue)}
+table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#fafbfe}th:first-child,td:first-child{text-align:left}td input,td select{min-width:90px;padding:7px}
+.tablewrap{overflow-x:auto}.component{font-weight:700;min-width:130px}.small{font-size:12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:11px;background:#fff}.metric .k{font-size:12px;color:var(--muted)}.metric .v{font-size:22px;font-weight:700;margin-top:5px}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#edf1f8;color:var(--ink)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.good{color:var(--green)}.bad{color:var(--red)}.pill{display:inline-block;background:var(--blue2);color:var(--blue);padding:4px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.note{background:#f8faff;border:1px solid #e2eaff;border-radius:10px;padding:12px;color:#475467;font-size:12px}
+.footer{color:var(--muted);font-size:12px;margin:18px 0 30px}
+@media(max-width:800px){.grid{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr 1fr}.head{display:block}}
+@media(max-width:480px){.grid,.cards{grid-template-columns:1fr}.wrap{padding:0 10px}.panel{padding:13px}h1{font-size:21px}}
+@media print{body{background:#fff}.wrap{max-width:none;margin:0}.panel{box-shadow:none;break-inside:avoid}button{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div><h1>Product Cost & Gross Margin Analysis</h1><div class="sub">Compare two vendor options for each of five product components, including a padding allowance.</div></div>
+    <span class="pill">Interactive cost model</span>
+  </div>
+
+  <section class="panel">
+    <h2>Product assumptions</h2>
+    <div class="grid">
+      <div><label for="product">Product name</label><input id="product" value="New Product"></div>
+      <div><label for="selling">Proposed selling price ($ per unit)</label><input id="selling" type="number" min="0" step=".01" value="100"></div>
+      <div><label for="currency">Currency</label><select id="currency"><option value="USD">USD ($)</option><option value="CAD">CAD ($)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option></select></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Component vendor comparison</h2>
+    <p class="small">Enter the quantity of each component needed for one finished product and each vendor's unit price. Select the preferred vendor for the live cost and margin calculation.</p>
+    <div class="tablewrap">
+      <table id="components">
+        <thead><tr><th>Component</th><th>Qty per product</th><th>Vendor 1</th><th>Vendor 1 unit cost</th><th>Vendor 2</th><th>Vendor 2 unit cost</th><th>Selected vendor</th><th>Selected extended cost</th><th>Lowest available cost</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Additional cost / padding</h2>
+    <div class="grid">
+      <div><label for="paddingType">Padding calculation</label><select id="paddingType"><option value="percent">Percentage of component cost</option><option value="fixed">Fixed amount per finished unit</option></select></div>
+      <div><label for="paddingValue">Padding amount (%) or ($)</label><input id="paddingValue" type="number" min="0" step=".01" value="5"></div>
+      <div><label>Padding purpose</label><input value="Freight, handling, waste, contingency, etc." disabled></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Cost and gross margin summary</h2>
+    <div class="cards">
+      <div class="metric"><div class="k">Selected component cost</div><div class="v" id="componentTotal">$0.00</div></div>
+      <div class="metric"><div class="k">Padding allowance</div><div class="v" id="paddingTotal">$0.00</div></div>
+      <div class="metric"><div class="k">Total product cost</div><div class="v" id="totalCost">$0.00</div></div>
+      <div class="metric"><div class="k">Gross profit per unit</div><div class="v" id="grossProfit">$0.00</div></div>
+    </div>
+    <div class="cards" style="margin-top:12px">
+      <div class="metric"><div class="k">Selling price</div><div class="v" id="sellingDisplay">$100.00</div></div>
+      <div class="metric"><div class="k">Gross margin</div><div class="v" id="gm">0.0%</div></div>
+      <div class="metric"><div class="k">Markup on cost</div><div class="v" id="markup">0.0%</div></div>
+      <div class="metric"><div class="k">Lowest-vendor cost scenario</div><div class="v" id="bestCost">$0.00</div></div>
+    </div>
+    <div class="note" style="margin-top:14px"><b>Gross margin formula:</b> (Selling price − Total product cost) ÷ Selling price. <b>Markup formula:</b> (Selling price − Total product cost) ÷ Total product cost. The lowest-vendor scenario uses the lower available price for each component and applies the same padding assumption.</div>
+  </section>
+
+  <section class="panel">
+    <h2>Gross margin sensitivity</h2>
+    <div class="tablewrap">
+      <table><thead><tr><th>Target gross margin</th><th>Required selling price</th><th>Profit at current selling price</th><th>Margin at current price</th></tr></thead><tbody id="sensitivity"></tbody></table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Actions</h2>
+    <div class="actions">
+      <button type="button" id="reset">Reset sample data</button>
+      <button type="button" class="secondary" id="csv">Export component analysis (CSV)</button>
+      <button type="button" class="secondary" id="print">Print / Save as PDF</button>
+    </div>
+  </section>
+  <div class="footer">Planning tool only. Entered prices and assumptions are illustrative until replaced with confirmed vendor quotes. Gross margin is calculated before any costs not included in the component and padding inputs.</div>
+</div>
+<script>
+const initial=[
+ {name:"Component 1",qty:1,v1:"Vendor 1",p1:20,v2:"Vendor 2",p2:22,choice:"1"},
+ {name:"Component 2",qty:1,v1:"Vendor 1",p1:12,v2:"Vendor 2",p2:11,choice:"2"},
+ {name:"Component 3",qty:2,v1:"Vendor 1",p1:5,v2:"Vendor 2",p2:5.5,choice:"1"},
+ {name:"Component 4",qty:1,v1:"Vendor 1",p1:8,v2:"Vendor 2",p2:7.5,choice:"2"},
+ {name:"Component 5",qty:1,v1:"Vendor 1",p1:10,v2:"Vendor 2",p2:9.5,choice:"1"}
+];
+const tbody=document.querySelector("#components tbody");
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function buildRows(data=initial){tbody.innerHTML=data.map((r,i)=>`<tr data-i="${i}">
+<td><input aria-label="Component name" class="name" value="${esc(r.name)}"></td>
+<td><input aria-label="Quantity per product" class="qty" type="number" min="0" step=".001" value="${r.qty}"></td>
+<td><input aria-label="Vendor 1 name" class="v1" value="${esc(r.v1)}"></td>
+<td><input aria-label="Vendor 1 unit cost" class="p1" type="number" min="0" step=".01" value="${r.p1}"></td>
+<td><input aria-label="Vendor 2 name" class="v2" value="${esc(r.v2)}"></td>
+<td><input aria-label="Vendor 2 unit cost" class="p2" type="number" min="0" step=".01" value="${r.p2}"></td>
+<td><select class="choice" aria-label="Selected vendor"><option value="1" ${r.choice==="1"?"selected":""}>Vendor 1</option><option value="2" ${r.choice==="2"?"selected":""}>Vendor 2</option></select></td>
+<td class="extended">$0.00</td><td class="lowest">$0.00</td></tr>`).join("");}
+function val(el){const n=parseFloat(el.value);return Number.isFinite(n)?Math.max(0,n):0}
+function currency(n){const code=document.querySelector("#currency").value;try{return new Intl.NumberFormat("en-US",{style:"currency",currency:code,minimumFractionDigits:2,maximumFractionDigits:2}).format(n)}catch{return "$"+n.toFixed(2)}}
+function getRows(){return [...tbody.querySelectorAll("tr")].map(tr=>({name:tr.querySelector(".name").value,qty:val(tr.querySelector(".qty")),v1:tr.querySelector(".v1").value,p1:val(tr.querySelector(".p1")),v2:tr.querySelector(".v2").value,p2:val(tr.querySelector(".p2")),choice:tr.querySelector(".choice").value,tr}));}
+function recalc(){
+ const rows=getRows();let selected=0,lowest=0;
+ rows.forEach(r=>{const chosen=r.choice==="1"?r.p1:r.p2;const ext=r.qty*chosen;const low=r.qty*Math.min(r.p1,r.p2);selected+=ext;lowest+=low;r.tr.querySelector(".extended").textContent=currency(ext);r.tr.querySelector(".lowest").textContent=currency(low);});
+ const padVal=val(document.querySelector("#paddingValue"));const padding=document.querySelector("#paddingType").value==="percent"?selected*padVal/100:padVal;
+ const total=selected+padding,bestPad=document.querySelector("#paddingType").value==="percent"?lowest*padVal/100:padVal,best=lowest+bestPad;
+ const price=val(document.querySelector("#selling").value);const profit=price-total;const gm=price>0?profit/price*100:NaN;const markup=total>0?profit/total*100:NaN;
+ const put=(id,n)=>document.getElementById(id).textContent=currency(n);
+ put("componentTotal",selected);put("paddingTotal",padding);put("totalCost",total);put("grossProfit",profit);put("sellingDisplay",price);put("bestCost",best);
+ const gmEl=document.getElementById("gm"),mkEl=document.getElementById("markup");gmEl.textContent=Number.isFinite(gm)?gm.toFixed(1)+"%":"—";mkEl.textContent=Number.isFinite(markup)?markup.toFixed(1)+"%":"—";
+ gmEl.className="v "+(gm>=0?"good":"bad");document.getElementById("grossProfit").className="v "+(profit>=0?"good":"bad");
+ document.getElementById("sensitivity").innerHTML=[20,25,30,35,40,45,50].map(target=>{const required=total/(1-target/100);return `<tr><td>${target}%</td><td>${currency(required)}</td><td>${currency(profit)}</td><td>${Number.isFinite(gm)?gm.toFixed(1)+"%":"—"}</td></tr>`}).join("");
+}
+function csv(){const rows=getRows();let lines=[["Component","Qty per product","Vendor 1","Vendor 1 unit cost","Vendor 2","Vendor 2 unit cost","Selected vendor","Selected extended cost","Lowest available cost"].join(",")];rows.forEach(r=>{const choice=r.choice==="1"?r.v1:r.v2;const ext=r.qty*(r.choice==="1"?r.p1:r.p2);const low=r.qty*Math.min(r.p1,r.p2);lines.push([r.name,r.qty,r.v1,r.p1,r.v2,r.p2,choice,ext.toFixed(2),low.toFixed(2)].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(","));});const blob=new Blob([lines.join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="product-cost-analysis.csv";a.click();URL.revokeObjectURL(a.href);}
+buildRows();recalc();
+document.addEventListener("input",e=>{if(e.target.closest("#components")||["selling","paddingValue","product"].includes(e.target.id))recalc();});
+document.addEventListener("change",e=>{if(e.target.closest("#components")||["currency","paddingType"].includes(e.target.id))recalc();});
+document.getElementById("reset").addEventListener("click",()=>{document.getElementById("product").value="New Product";document.getElementById("selling").value=100;document.getElementById("paddingType").value="percent";document.getElementById("paddingValue").value=5;document.getElementById("currency").value="USD";buildRows();recalc();});
+document.getElementById("csv").addEventListener("click",csv);document.getElementById("print").addEventListener("click",()=>window.print());
+</script>
+</body></html>
